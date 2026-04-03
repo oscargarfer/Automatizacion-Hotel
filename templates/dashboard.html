@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ hotel_name }} — AI Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            deep: '#080B0F',
+            surface: '#0D1117',
+            card: '#111820',
+            gold: { DEFAULT: '#C9A84C', glow: 'rgba(201,168,76,0.15)' },
+            teal: { DEFAULT: '#0ABFBC', glow: 'rgba(10,191,188,0.12)' },
+            'text-primary': '#F0EDE8',
+            'text-secondary': '#8A8F9E',
+            'text-muted': '#3D4356',
+            'border-subtle': 'rgba(201,168,76,0.12)',
+            'border-active': 'rgba(201,168,76,0.35)',
+            'online-green': '#00D4AA'
+          },
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'serif'],
+            sans: ['"DM Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    :root {
+      --bg-deep: #080B0F;
+      --bg-surface: #0D1117;
+      --bg-card: #111820;
+      --bg-glass: rgba(255, 255, 255, 0.03);
+      --accent-gold: #C9A84C;
+      --accent-gold-glow: rgba(201, 168, 76, 0.15);
+      --accent-teal: #0ABFBC;
+      --accent-teal-glow: rgba(10, 191, 188, 0.12);
+      --border-subtle: rgba(201, 168, 76, 0.12);
+      --border-active: rgba(201, 168, 76, 0.35);
+      --text-pri: #F0EDE8;
+      --text-sec: #8A8F9E;
+      --text-mut: #3D4356;
+      --online-green: #00D4AA;
+    }
+    
+    body { background-color: var(--bg-deep); color: var(--text-pri); font-family: 'DM Sans', sans-serif; margin: 0; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, h4, .display-font { font-family: 'Cormorant Garamond', serif; }
+    .mono-font { font-family: 'JetBrains Mono', monospace; }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb { background: var(--text-mut); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-sec); }
+
+    .cinematic-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; background: radial-gradient(circle at 50% 0%, rgba(201,168,76,0.03) 0%, transparent 60%); }
+    .particles-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.15; background-image: radial-gradient(var(--accent-gold) 1px, transparent 1px); background-size: 40px 40px; }
+    
+    .fade-in-up { animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+    .stagger-1 { animation-delay: 0.1s; } .stagger-2 { animation-delay: 0.2s; } .stagger-3 { animation-delay: 0.3s; } .stagger-4 { animation-delay: 0.4s; }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px) scale(0.98); filter: blur(5px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+    .slide-in-left { animation: slideInLeft 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes slideInLeft { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+
+    .sidebar-glass { background: var(--bg-surface); border-right: 1px solid var(--border-subtle); }
+    .nav-item { transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); cursor: pointer; border-left: 2px solid transparent; color: var(--text-sec); }
+    .nav-item:hover { color: var(--text-pri); background: var(--bg-glass); box-shadow: inset 0 0 15px rgba(255,255,255,0.01); transform: translateX(2px); }
+    .nav-item.active { background: var(--accent-gold-glow); border-left: 2px solid var(--accent-gold); color: var(--accent-gold); }
+    .logo-text { font-family: 'Cormorant Garamond', serif; font-style: italic; color: var(--accent-gold); letter-spacing: 0.05em; }
+
+    .luxury-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); position: relative; overflow: hidden; backdrop-filter: blur(10px); box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+    .luxury-card:hover { border-color: var(--border-active); box-shadow: 0 10px 40px rgba(201,168,76,0.08); transform: translateY(-2px); }
+    .kpi-value { font-family: 'Cormorant Garamond', serif; color: var(--text-pri); }
+    .kpi-label { font-family: 'DM Sans', sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--text-sec); }
+
+    .table-container { overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-surface); border-collapse: separate; border-spacing: 0; }
+    .table-luxury { width: 100%; border-collapse: collapse; }
+    .table-luxury th { text-align: left; background: var(--bg-card); color: var(--text-sec); font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); font-weight: 500; }
+    .table-luxury td { padding: 16px 20px; color: var(--text-pri); font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.02); transition: background 0.3s; }
+    .table-luxury tr { transition: all 0.2s ease; }
+    .table-luxury tr:hover { background: var(--accent-gold-glow); }
+    .table-luxury tr:last-child td { border-bottom: none; }
+
+    .badge-lux { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 4px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; font-family: 'JetBrains Mono', monospace; font-weight: 500;}
+    .badge-lux.sent { background: rgba(0, 212, 170, 0.1); color: var(--online-green); border: 1px solid rgba(0, 212, 170, 0.2); }
+    .badge-lux.pending { background: rgba(201, 168, 76, 0.1); color: var(--accent-gold); border: 1px solid var(--border-subtle); }
+    .badge-lux.failed { background: rgba(255, 68, 68, 0.1); color: #ff4444; border: 1px solid rgba(255, 68, 68, 0.2); }
+    .badge-lux.confirmed { background: rgba(255, 255, 255, 0.05); color: var(--text-pri); border: 1px solid rgba(255, 255, 255, 0.1); }
+    
+    .status-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
+    .status-dot.green { background: var(--online-green); box-shadow: 0 0 8px var(--online-green); }
+    .status-dot.gold { background: var(--accent-gold); box-shadow: 0 0 8px var(--accent-gold); }
+
+    .input-lux { background: transparent; border: none; border-bottom: 1px solid var(--border-subtle); color: var(--text-pri); padding: 8px 12px; font-family: 'DM Sans', sans-serif; transition: all 0.3s; }
+    .input-lux:focus { outline: none; border-bottom-color: var(--accent-gold); box-shadow: 0 1px 0 var(--accent-gold); }
+    .input-lux::placeholder { color: var(--text-mut); }
+    
+    .btn-lux { background: transparent; border: 1px solid var(--border-subtle); color: var(--accent-gold); padding: 10px 20px; border-radius: 4px; font-family: 'DM Sans', sans-serif; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; transition: all 0.3s; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-lux:hover { border-color: var(--accent-gold); background: var(--accent-gold-glow); transform: scale(1.02); box-shadow: 0 0 15px rgba(201,168,76,0.1); }
+    .btn-lux.primary { background: rgba(201, 168, 76, 0.1); border-color: var(--accent-gold); }
+
+    .chat-user { background: rgba(201,168,76,0.15); border-left: 2px solid var(--accent-gold); color: var(--text-pri); box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+    .chat-ai { background: var(--bg-glass); border: 1px solid var(--border-subtle); color: var(--text-pri); border-radius: 8px; border-top-left-radius: 0px; }
+    
+    .typing-wave { display: inline-flex; gap: 4px; align-items: center; height: 16px;}
+    .typing-wave span { display: inline-block; width: 4px; height: 4px; background: var(--text-sec); border-radius: 50%; animation: wave 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .typing-wave span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-wave span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes wave { 0%, 100% { transform: translateY(0); opacity: 0.4; } 50% { transform: translateY(-4px); opacity: 1; } }
+    
+    .ai-pulse { position: relative; width: 8px; height: 8px; background: var(--accent-teal); border-radius: 50%; }
+    .ai-pulse::after, .ai-pulse::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--accent-teal); opacity: 0; animation: breathe-ripple 3s infinite cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .ai-pulse::before { animation-delay: 1.5s; }
+    @keyframes breathe-ripple { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
+
+    .screen-transition { animation: crossfade 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes crossfade { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+
+<body class="flex flex-col h-screen overflow-hidden bg-deep text-text-pri selection:bg-gold/20 font-sans relative">
+  <!-- Dynamic Luxury Background -->
+  <div class="fixed inset-0 pointer-events-none">
+    <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wMykiLz48L3N2Zz4=')] opacity-50"></div>
+    <div class="absolute top-[-10%] right-[-5%] w-[40vw] h-[40vw] rounded-full bg-teal/5 blur-[150px]"></div>
+    <div class="absolute bottom-[-10%] left-[-5%] w-[50vw] h-[50vw] rounded-full bg-gold/5 blur-[150px]"></div>
+  </div>
+
+  <!-- FLOATING CONCIERGE DOCK (Header) -->
+  <nav class="relative z-50 flex items-center justify-between px-8 py-5 border-b border-border-subtle bg-surface/40 backdrop-blur-3xl shadow-2xl">
+    <div class="flex items-center gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-md border border-gold/30 flex items-center justify-center display-font text-xl text-gold shadow-[0_0_15px_rgba(201,168,76,0.2)] bg-deep">{{ hotel_initials }}</div>
+        <div>
+          <h1 class="logo-text text-[15px] leading-tight text-text-pri tracking-wide">{{ hotel_name }}</h1>
+          <p class="text-text-sec text-[9px] uppercase tracking-[0.3em] mono-font mt-0.5">{{ hotel_location }}</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- System Status & Action Dock -->
+    <div class="flex items-center gap-8">
+      <!-- KPIs Minimalists -->
+      <div class="flex items-center gap-8 text-[10px] uppercase mono-font font-semibold tracking-widest text-text-mut">
+        <div class="flex items-center gap-2" id="sim-badge" style="display:none;"><i class="ph-light ph-flask text-gold"></i> <span class="text-gold">SIM MODE</span></div>
+        <div class="flex items-center gap-2"><div class="ai-pulse"></div> SYS_ACTIVE</div>
+        <div class="flex items-center gap-2"><i class="ph-light ph-door-open text-text-sec text-base"></i> <span id="kpi-checkins" class="text-text-pri">—</span> ARRIVALS</div>
+        <div class="flex items-center gap-2"><i class="ph-light ph-chats text-text-sec text-base"></i> <span id="kpi-chats" class="text-text-pri">—</span> ACTIVE</div>
+        <div class="flex items-center gap-2 text-red-500 group cursor-pointer transition">
+           <i class="ph-light ph-warning-octagon text-base group-hover:animate-pulse"></i>
+           <span id="kpi-alerts" class="text-red-400">0</span> ESCALATIONS
+        </div>
+      </div>
+      <div class="w-px h-6 bg-border-active/50"></div>
+      
+      <!-- Dock Actions -->
+      <button onclick="triggerScheduler()" class="btn-lux"><i class="ph-light ph-arrows-clockwise text-sm"></i> SWEEP</button>
+      <button onclick="shutdownAgent()" class="text-red-500 hover:text-red-400 p-2 border border-red-500/20 hover:border-red-500/50 hover:bg-red-500/10 rounded-md transition"><i class="ph-light ph-power text-sm"></i></button>
+    </div>
+  </nav>
+
+  <!-- COMMAND CENTER GRID (Main Layout) -->
+  <main class="flex-1 w-full h-full p-6 relative z-10 grid grid-cols-12 gap-6 overflow-hidden fade-in-up stagger-1">
+    
+    <!-- LEFT PANEL: "THE PULSE" (Timeline Feed) -->
+    <section class="col-span-3 luxury-card flex flex-col p-0 border border-border-subtle bg-surface/20 backdrop-blur-xl overflow-hidden shadow-2xl">
+      <!-- Panel Header -->
+      <header class="px-6 py-5 border-b border-border-subtle bg-surface/60 flex items-center justify-between">
+        <h2 class="display-font text-base text-text-pri tracking-widest uppercase">The Pulse</h2>
+        <div class="flex items-center gap-2 text-[9px] mono-font uppercase tracking-widest text-text-sec">
+          <i class="ph-light ph-activity"></i> Live Feed
+        </div>
+      </header>
+      
+      <!-- Timeline Content Container -->
+      <div id="pulse-timeline" class="flex-1 overflow-y-auto px-5 py-6 space-y-2 relative scrollbar-hide">
+        <!-- JS Injected Timeline -->
+        <div class="flex items-center justify-center h-full text-text-mut">
+            <i class="ph-light ph-spinner-gap animate-spin text-3xl"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER PANEL: "THE STAGE" (Context & Chat) -->
+    <section class="col-span-6 luxury-card flex flex-col p-0 border border-border-subtle bg-deep/60 backdrop-blur-2xl relative overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)]">
+       
+       <!-- Stage Header (Active Context) -->
+       <header id="stage-header" class="px-8 py-6 border-b border-border-subtle bg-surface/80 backdrop-blur-xl relative z-20 min-h-[90px] flex items-center transition-all bg-gradient-to-r from-transparent to-transparent">
+          <div class="flex items-center gap-4 text-text-mut">
+            <i class="ph-thin ph-crosshair text-4xl opacity-50"></i>
+            <div>
+              <p class="display-font text-xl text-text-sec">No Contact Selected</p>
+              <p class="text-[9px] mono-font uppercase tracking-widest mt-1 text-text-mut">Awaiting intelligence focus</p>
+            </div>
+          </div>
+       </header>
+
+       <!-- Stage Canvas (Chat/Interaction Area) -->
+       <div id="chat-messages" class="flex-1 overflow-y-auto px-8 py-8 space-y-6 relative z-10 scrollbar-hide">
+         <div class="flex flex-col items-center justify-center h-full opacity-30 pointer-events-none">
+            <div class="w-32 h-32 rounded-full border border-border-subtle flex items-center justify-center mb-6 relative">
+              <div class="absolute inset-0 border border-gold/30 rounded-full animate-pulse blur-sm"></div>
+              <i class="ph-thin ph-fingerprint text-[60px] text-text-mut"></i>
+            </div>
+            <p class="mono-font text-[10px] tracking-[0.3em] uppercase text-text-mut">Awaiting Selection</p>
+         </div>
+       </div>
+       
+       <!-- Stage Input (Agent Simulator) -->
+       <div class="p-6 border-t border-border-subtle bg-surface/80 relative z-20 backdrop-blur-xl transition-all opacity-20 pointer-events-none" id="stage-input-area">
+          <div class="flex items-center gap-3">
+             <input type="hidden" id="test-res-id" />
+             <input type="text" id="test-msg" placeholder="Intercept & Dispatch Message (Human Override)..." class="flex-1 input-lux !py-3 !text-[13px] bg-deep/50 border-border-subtle focus:border-gold/50" />
+             <button onclick="sendTestMessage()" class="btn-lux primary !py-3 !px-6"><i class="ph-light ph-paper-plane-right"></i> Dispatch</button>
+          </div>
+       </div>
+    </section>
+
+    <!-- RIGHT PANEL: "AI ENGINE & INTEL" -->
+    <section class="col-span-3 flex flex-col gap-6">
+      
+      <!-- Mistral Core Status -->
+      <div class="luxury-card p-6 border border-gold/20 bg-gradient-to-br from-surface to-deep relative overflow-hidden shadow-2xl">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-gold/5 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
+        <div class="flex justify-between items-start relative z-10">
+          <div>
+            <p class="text-[9px] font-bold uppercase tracking-[0.2em] text-text-sec mb-1">Mistral Engine Status</p>
+            <p class="text-5xl font-light tracking-tighter mb-1 display-font text-gold">98<span class="text-2xl text-gold/50">.3%</span></p>
+            <p class="text-[9px] font-medium text-text-sec uppercase tracking-widest mono-font">Autonomy Framework</p>
+          </div>
+          <div class="w-10 h-10 rounded-lg bg-gold/10 border border-gold/20 flex flex-col items-center justify-center text-gold"><i class="ph-light ph-brain text-xl"></i></div>
+        </div>
+        <div class="mt-6 bg-deep rounded-full h-1 overflow-hidden ring-1 ring-gold/10">
+          <div class="bg-gradient-to-r from-gold/30 to-gold h-full w-[98.3%] shadow-[0_0_10px_rgba(201,168,76,0.5)]"></div>
+        </div>
+      </div>
+      
+      <!-- Dispatch Analytics -->
+      <div class="luxury-card p-6 flex-1 flex flex-col border border-border-subtle bg-surface/20 backdrop-blur-xl shadow-2xl">
+        <h3 class="display-font text-base tracking-widest uppercase text-text-pri mb-6 flex items-center justify-between border-b border-border-subtle pb-4">
+          Communication Flux <i class="ph-light ph-chart-polar text-text-sec text-lg"></i>
+        </h3>
+        <div class="relative flex-1 flex items-center justify-center min-h-[150px]">
+           <canvas id="msgChart"></canvas>
+        </div>
+        <div class="mt-6 flex items-center justify-between text-[9px] mono-font uppercase tracking-[0.2em] px-2">
+           <span class="text-teal border-l-2 border-teal pl-2">Despachados</span>
+           <span class="text-gold border-l-2 border-gold pl-2">En Cola</span>
+        </div>
+      </div>
+      
+      <!-- System Identity -->
+      <div class="luxury-card p-5 border border-border-subtle bg-surface/20 backdrop-blur-xl flex items-center gap-4 relative overflow-hidden">
+        <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-teal to-blue-500 opacity-50"></div>
+        <div class="w-12 h-12 rounded-lg bg-deep border border-border-subtle flex flex-col items-center justify-center text-text-mut text-2xl shadow-inner">
+          <i class="ph-thin ph-fingerprint"></i>
+        </div>
+        <div>
+          <p class="text-[8px] mono-font uppercase tracking-[0.3em] text-text-sec">Node Signature / Core</p>
+          <p class="display-font text-[15px] font-bold text-text-pri mt-0.5 tracking-wide">Hotel-AI-0.1 β</p>
+        </div>
+      </div>
+      
+    </section>
+  </main>
+
+  <!-- Elegant Toast -->
+  <div id="toast" class="hidden fixed bottom-12 left-1/2 -translate-x-1/2 px-8 py-4 bg-deep border border-border-subtle rounded-full text-text-pri shadow-[0_20px_50px_rgba(0,0,0,0.9)] z-[100] flex items-center gap-4 transform translate-y-20 transition-all duration-300 backdrop-blur-xl">
+    <i class="ph-light ph-info text-xl text-gold" id="toast-icon"></i>
+    <span id="toast-msg" class="text-[11px] uppercase tracking-[0.2em] mono-font font-bold"></span>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const API = '';
+    let chartInstance = null;
+    let conversations = [];
+
+    function toast(msg, colorClass='text-gold', icon='ph-info') {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      
+      const iconEl = document.getElementById('toast-icon');
+      iconEl.className = `ph-light ${icon} text-xl ${colorClass}`;
+      
+      t.classList.remove('hidden', 'translate-y-20');
+      t.classList.add('translate-y-0');
+      setTimeout(() => { 
+        t.classList.remove('translate-y-0');
+        t.classList.add('translate-y-20');
+      }, 4000);
+    }
+
+    // ── Helpers ──
+    function fmtDate(iso) {
+      if (!iso) return '—';
+      return new Date(iso.replace(' ','T')).toLocaleString('en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }).replace(',', '');
+    }
+    function timeAgo(iso) {
+      if (!iso) return '';
+      const diff = Math.floor((Date.now() - new Date(iso.replace(' ','T'))) / 60000);
+      if (diff < 1)  return 'just now';
+      if (diff < 60) return diff + 'm';
+      return Math.floor(diff/60) + 'h';
+    }
+
+    // ── Dashboard Metrics ──
+    async function loadOverview() {
+      const d = await fetch(API + '/api/overview').then(r => r.json()).catch(() => ({}));
+      document.getElementById('kpi-checkins').textContent = d.checkins_today ?? '—';
+      document.getElementById('kpi-chats').textContent    = d.active_conversations ?? '—';
+      document.getElementById('kpi-alerts').textContent   = d.open_alerts ?? '0';
+
+      if (d.simulation_mode) document.getElementById('sim-badge').style.display = 'flex';
+
+      renderChart(d.messages_sent || 0, d.messages_pending || 0);
+    }
+
+    function renderChart(sent, pending) {
+      const ctx = document.getElementById('msgChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      const empty = (sent===0 && pending===0);
+      
+      chartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: empty ? ['No data'] : ['Delivered', 'Pending'],
+          datasets: [{ 
+            data: empty ? [1] : [sent, pending], 
+            backgroundColor: empty ? ['#1f2937'] : ['rgba(45, 212, 191, 0.8)','rgba(201, 168, 76, 0.8)'], 
+            borderWidth: 1, 
+            borderColor: '#0f172a',
+            hoverOffset: 4,
+            borderRadius: 2
+          }]
+        },
+        options: { 
+            cutout: '80%', 
+            plugins: { 
+                legend: { display: false }, 
+                tooltip: { enabled: !empty } 
+            } 
+        }
+      });
+    }
+
+    // ── THE PULSE (Combined Timeline) ──
+    async function hydratePulse() {
+      // Fetch 3 streams: Reservations (Arrivals), Messages (Dispatches), Alerts
+      const [res, msgs, alerts] = await Promise.all([
+        fetch(API + '/api/reservations').then(r => r.json()).catch(() => []),
+        fetch(API + '/api/messages').then(r => r.json()).catch(() => []),
+        fetch(API + '/api/alerts').then(r => r.json()).catch(() => [])
+      ]);
+
+      const timeline = [];
+
+      // Map Reservations (Events happening today)
+      res.forEach(r => {
+        timeline.push({
+            type: 'arrival',
+            timestamp: new Date(r.checkin_at.replace(' ','T')).getTime(),
+            dateStr: r.checkin_at,
+            data: r
+        });
+      });
+
+      // Map Alerts (Need human intervention)
+      const openAlerts = alerts.filter(a => !a.resolved);
+      openAlerts.forEach(a => {
+        timeline.push({
+            type: 'alert',
+            timestamp: new Date(a.created_at.replace(' ','T')).getTime(),
+            dateStr: a.created_at,
+            data: a
+        });
+      });
+
+      // Map Messages (Dispatches sent)
+      msgs.forEach(m => {
+        timeline.push({
+            type: 'dispatch',
+            timestamp: new Date(m.created_at.replace(' ','T')).getTime(),
+            dateStr: m.created_at,
+            data: m
+        });
+      });
+
+      // Sort timeline descending (newest / most urgent first)
+      timeline.sort((a,b) => b.timestamp - a.timestamp);
+
+      const tEl = document.getElementById('pulse-timeline');
+      if(timeline.length === 0) {
+        tEl.innerHTML = '<div class="text-center py-20 text-text-mut mono-font text-[10px] tracking-[0.2em] uppercase">No Activity Recorded</div>';
+        return;
+      }
+
+      const flagMap = { 'Emma':'🇬🇧','Luca':'🇮🇹','Sophie':'🇩🇪','James':'🇮🇪','Isabelle':'🇫🇷','Carlos':'🇪🇸','Maja':'🇵🇱','David':'🇦🇺','Anna':'🇷🇺','Tom':'🇳🇱','Oscar':'🇪🇸','Fatima':'🇦🇪' };
+
+      // Render
+      tEl.innerHTML = timeline.map(item => {
+        const d = item.data;
+        const initial = d.customer_name ? d.customer_name.split(' ')[0].charAt(0) : '?';
+        const timeFormatted = fmtDate(item.dateStr).split(' ')[1]; // Extract just time if possible
+
+        if(item.type === 'alert') {
+            return `
+            <div class="relative pl-10 group cursor-pointer" onclick="focusStageContext('alert', ${d.id}, ${d.reservation_id})">
+                <div class="absolute left-[3px] top-4 w-2 h-2 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.8)] z-10 animate-pulse border border-deep"></div>
+                <div class="bg-surface border border-red-500/20 p-4 rounded-lg shadow-sm hover:border-red-500/50 transition">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[9px] mono-font uppercase tracking-widest text-red-400 font-bold"><i class="ph-light ph-warning"></i> ESCALATION</span>
+                        <span class="text-[10px] mono-font text-text-mut">${timeFormatted}</span>
+                    </div>
+                    <p class="display-font text-[15px] text-text-pri font-bold">${d.customer_name} <span class="text-[9px] mono-font font-normal text-text-sec ml-1">S-${d.room_number || '?'}</span></p>
+                    <p class="text-[11px] text-text-sec mt-1 truncate italic">"${d.guest_message}"</p>
+                </div>
+            </div>`;
+        }
+
+        if(item.type === 'arrival') {
+            const isDispatched = d.msg_status === 'sent';
+            return `
+            <div class="relative pl-10 group cursor-pointer opacity-80 hover:opacity-100 transition" onclick="focusStageContext('arrival', ${d.id}, ${d.id})">
+                <div class="absolute left-1 top-4 w-1.5 h-1.5 rounded-full bg-border-active z-10 border border-deep"></div>
+                <div class="bg-transparent border border-transparent p-3 rounded-lg hover:bg-surface/50 transition flex items-center justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-0.5">
+                            <span class="display-font text-sm text-text-pri font-bold">${d.customer_name}</span>
+                            <span class="bg-deep px-1.5 rounded text-[8px] mono-font text-text-mut border border-border-subtle">S-${d.room_number}</span>
+                        </div>
+                        <p class="text-[10px] mono-font uppercase tracking-widest text-text-mut flex items-center gap-1">
+                            ${isDispatched ? '<i class="ph-light ph-check-circle text-teal"></i> Dispatched' : '<i class="ph-light ph-clock text-gold"></i> Queued'}
+                        </p>
+                    </div>
+                    <span class="text-[10px] mono-font text-text-mut">${timeFormatted}</span>
+                </div>
+            </div>`;
+        }
+
+        if(item.type === 'dispatch') {
+            const isSent = d.status === 'sent';
+            return `
+            <div class="relative pl-10 group cursor-pointer opacity-70 hover:opacity-100 transition" onclick="focusStageContext('dispatch', ${d.id}, ${d.reservation_id})">
+                <div class="absolute left-1 top-4 w-1.5 h-1.5 rounded-full ${isSent ? 'bg-teal' : 'bg-gold'} shadow-[0_0_5px_rgba(45,212,191,0.5)] z-10 border border-deep"></div>
+                <div class="bg-transparent border border-transparent p-3 rounded-lg hover:bg-surface/50 transition">
+                    <p class="text-[9px] mono-font uppercase tracking-widest text-text-sec mb-1"><i class="ph-light ph-whatsapp-logo"></i> Auto Contact • ${timeFormatted}</p>
+                    <p class="text-[12px] text-text-pri font-medium truncate">${d.message_text.replace(/
+/g, ' ')}</p>
+                </div>
+            </div>`;
+        }
+      }).join('');
+    }
+
+    // ── THE STAGE (Context Frame) ──
+    async function focusStageContext(type, internalId, reservationId) {
+        // Unlock input area
+        const inputArea = document.getElementById('stage-input-area');
+        inputArea.classList.remove('opacity-20', 'pointer-events-none');
+        inputArea.classList.add('opacity-100', 'pointer-events-auto');
+
+        // Give it an active glow
+        const header = document.getElementById('stage-header');
+        header.classList.remove('from-transparent');
+        if(type === 'alert') header.classList.add('from-red-500/10');
+        else header.classList.add('from-teal/5');
+
+        // Load conversation context for this reservation
+        await loadActiveConversation(reservationId, type, internalId);
+    }
+
+    async function loadActiveConversation(resId, triggerType, internalId) {
+        conversations = await fetch(API + '/api/conversations').then(r => r.json()).catch(() => []);
+        const c = conversations.find(x => parseInt(x.reservation_id) === parseInt(resId));
+
+        const mc = document.getElementById('chat-messages');
+
+        if(!c) {
+            mc.innerHTML = `
+            <div class="flex flex-col items-center justify-center h-full text-center">
+                <i class="ph-thin ph-warning text-[50px] text-gold mb-4 opacity-50"></i>
+                <p class="display-font text-lg text-text-pri tracking-wide">No Active Thread Found</p>
+                <p class="mono-font text-[10px] text-text-mut uppercase tracking-widest mt-2">Reservations without WhatsApp engagement stay silent.</p>
+            </div>`;
+            document.getElementById('stage-header').innerHTML = `
+            <div class="flex items-center gap-4 text-text-pri">
+                <div class="w-12 h-12 rounded bg-deep border border-border-subtle shadow-inner flex items-center justify-center text-text-mut text-xl"><i class="ph-thin ph-ghost"></i></div>
+                <div>
+                <p class="display-font text-xl">Unknown Target</p>
+                <p class="text-[10px] mono-font uppercase tracking-widest mt-1 text-gold">Res #${resId}</p>
+                </div>
+            </div>`;
+            return;
+        }
+
+        // Setup Header
+        document.getElementById('stage-header').innerHTML = `
+        <div class="flex items-center justify-between w-full">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-lg bg-deep border border-border-subtle shadow-inner flex items-center justify-center text-gold text-2xl display-font">${c.customer_name.charAt(0)}</div>
+                <div>
+                <p class="display-font text-xl text-text-pri tracking-wide font-bold">${c.customer_name}</p>
+                <div class="flex items-center gap-2 mt-1">
+                    <span class="bg-surface px-2 border border-border-subtle rounded-sm text-[9px] mono-font uppercase text-text-mut">S-${c.room_number}</span>
+                    <span class="text-[9px] mono-font uppercase text-text-sec tracking-widest"><i class="ph-light ph-identification-card"></i> Res #${c.reservation_id}</span>
+                </div>
+                </div>
+            </div>
+            ${triggerType === 'alert' ? `<button onclick="resolveAlert(${internalId})" class="btn-lux"><i class="ph-light ph-check"></i> DISMISS ALERT</button>` : ''}
+        </div>`;
+
+        // Map Chat
+        mc.innerHTML = c.messages.map(m => {
+        if (m.sender === 'ai') return `
+            <div class="flex w-full mt-4 space-x-4 max-w-[85%]">
+            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-deep border border-border-subtle flex items-center justify-center transform translate-y-1"><i class="ph-light ph-robot text-teal text-[15px]"></i></div>
+            <div>
+                <div class="bg-surface/60 border border-border-subtle backdrop-blur-md p-4 rounded-xl rounded-tl-sm text-text-pri text-[13px] font-medium leading-relaxed">${m.message}</div>
+                <span class="text-[9px] text-text-mut uppercase tracking-[0.2em] mono-font block mt-2 ml-1 opacity-70"><i class="ph-light ph-check-circle text-teal"></i> Agent Inference • ${timeAgo(m.created_at)}</span>
+            </div>
+            </div>`;
+            
+        if (m.sender === 'guest') return `
+            <div class="flex w-full mt-6 space-x-4 max-w-[85%] ml-auto justify-end">
+            <div class="flex flex-col items-end">
+                <div class="bg-gold/10 border border-gold/30 p-4 rounded-xl rounded-tr-sm text-gold shadow-[0_0_15px_rgba(201,168,76,0.05)] text-[13px] font-medium leading-relaxed">${m.message}</div>
+                <span class="text-[9px] text-text-mut uppercase tracking-[0.2em] mono-font block mt-2 mr-1 opacity-70">${timeAgo(m.created_at)} • Guest Intel</span>
+            </div>
+            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-deep border border-border-subtle flex items-center justify-center text-text-sec transform translate-y-1"><i class="ph-light ph-user text-[15px]"></i></div>
+            </div>`;
+            
+        return `
+            <div class="flex w-full mt-4 space-x-4 max-w-[85%]">
+            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-deep border border-teal/30 flex items-center justify-center text-teal"><i class="ph-light ph-headset"></i></div>
+            <div>
+                <div class="bg-teal/5 border border-teal/30 p-4 rounded-xl rounded-tl-sm text-teal shadow-[0_0_15px_rgba(45,212,191,0.05)] text-[13px] font-medium">${m.message}</div>
+                <span class="text-[9px] text-text-mut uppercase tracking-[0.2em] mono-font block mt-2 ml-1 opacity-70"><i class="ph-light ph-shield-check text-teal"></i> Hotel Staff • ${timeAgo(m.created_at)}</span>
+            </div>
+            </div>`;
+        }).join('');
+        mc.scrollTop = mc.scrollHeight;
+        document.getElementById('test-res-id').value = c.reservation_id;
+    }
+
+    // ── Actions ──
+    async function sendTestMessage() {
+      const resId = parseInt(document.getElementById('test-res-id').value);
+      const msg   = document.getElementById('test-msg').value.trim();
+      if (!msg || !resId) { toast('Enter message to send.', 'text-gold', 'ph-warning'); return; }
+
+      const btn = document.querySelector('button[onclick="sendTestMessage()"]');
+      const ogHtml = btn.innerHTML;
+      btn.innerHTML = '<i class="ph-light ph-spinner animate-spin"></i> Dispatching...'; btn.disabled = true;
+
+      const res = await fetch(API + '/api/chat', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ reservation_id: resId, message: msg, manual_override: true })
+      }).then(r => r.json());
+
+      btn.innerHTML = ogHtml; btn.disabled = false;
+      document.getElementById('test-msg').value = '';
+
+      if (res.needs_human) toast('System Escalated to Human', 'text-red-400', 'ph-warning-circle');
+      else toast('Message Dispached Successfully', 'text-teal', 'ph-check-circle');
+
+      await hydratePulse();
+      await loadActiveConversation(resId, 'chat', null);
+    }
+
+    async function resolveAlert(id) {
+      await fetch(API + `/api/alerts/${id}/resolve`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ resolved_by: 'Command Node' })
+      });
+      toast('Alert resolved & archived', 'text-teal', 'ph-check-circle');
+      loadOverview();
+      hydratePulse();
+      
+      // Clean stage context to avoid confusion
+      document.getElementById('stage-header').classList.remove('from-red-500/10');
+      document.getElementById('stage-header').classList.add('from-transparent');
+    }
+
+    // ── Global Operations ──
+    async function shutdownAgent() {
+      if (!confirm('CRITICAL WARN: Are you sure you want to stop the AI Engine? All webhooks will drop.')) return;
+      try { await fetch(API + '/api/shutdown', { method: 'POST' }); } catch (_) {}
+      document.body.innerHTML = `
+        <div class="flex flex-col items-center justify-center h-screen bg-deep text-text-pri gap-8 relative overflow-hidden">
+          <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-red-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+          <div class="text-[80px] drop-shadow-[0_0_30px_rgba(239,68,68,0.3)] text-red-500"><i class="ph-light ph-power"></i></div>
+          <div class="text-center z-10">
+            <h1 class="text-4xl font-bold mb-3 tracking-widest display-font uppercase">Node Terminated</h1>
+            <p class="text-text-sec font-medium text-sm mono-font uppercase tracking-widest">System runs offline. Webhooks dropped.</p>
+          </div>
+          <div class="bg-surface border border-border-subtle px-8 py-4 rounded-md shadow-2xl z-10">
+            <code class="text-gold font-mono font-bold text-sm tracking-widest">$ ./start.sh</code>
+          </div>
+        </div>`;
+    }
+
+    async function triggerScheduler() {
+      await fetch(API + '/api/trigger-scheduler', { method:'POST' });
+      toast('Scheduler Sweep Initiated', 'text-teal', 'ph-arrows-clockwise');
+      loadOverview(); 
+      hydratePulse();
+    }
+
+    // ── Boot ──
+    window.addEventListener('DOMContentLoaded', () => {
+      loadOverview();
+      hydratePulse();
+      setInterval(() => { loadOverview(); hydratePulse(); }, 15000); // 15s refresh
+    });
+  </script>
+</body>
+
+</html>

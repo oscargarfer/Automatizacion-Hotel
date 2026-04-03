@@ -1,0 +1,58 @@
+# systemd service for East Sliema Suites Hotel AI
+#
+# Install:
+#   sudo cp hotel-ai.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable hotel-ai
+#   sudo systemctl start hotel-ai
+#
+# Useful commands:
+#   sudo systemctl status hotel-ai
+#   sudo journalctl -u hotel-ai -f       ← live logs
+#   sudo systemctl restart hotel-ai
+
+[Unit]
+Description=East Sliema Suites Hotel AI Management System
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=oscar                                    # ← change to the user running the app
+WorkingDirectory=/home/oscar/Desktop/Agente super rapido
+
+# Load .env file
+EnvironmentFile=/home/oscar/Desktop/Agente super rapido/.env
+
+# Initialise DB before starting
+ExecStartPre=/usr/bin/python3 /home/oscar/Desktop/Agente super rapido/database.py
+
+# Start Gunicorn
+ExecStart=/home/oscar/.local/bin/gunicorn \
+    --config /home/oscar/Desktop/Agente super rapido/gunicorn.conf.py \
+    app:app
+
+# Graceful reload on HUP
+ExecReload=/bin/kill -s HUP $MAINPID
+
+# Restart policy
+Restart=on-failure
+RestartSec=5
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+# Hardening
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/home/oscar/Desktop/Agente super rapido/data \
+               /home/oscar/Desktop/Agente super rapido/logs \
+               /tmp
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hotel-ai
+
+[Install]
+WantedBy=multi-user.target

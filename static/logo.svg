@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Background circle -->
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1e40af"/>
+      <stop offset="100%" style="stop-color:#4f46e5"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.15"/>
+      <stop offset="100%" style="stop-color:#ffffff;stop-opacity:0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Main circle background -->
+  <circle cx="128" cy="128" r="124" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="124" fill="url(#shine)"/>
+  <circle cx="128" cy="128" r="124" fill="none" stroke="#3b82f6" stroke-width="2" opacity="0.4"/>
+
+  <!-- Building / hotel icon -->
+  <rect x="72" y="90" width="112" height="95" rx="4" fill="white" opacity="0.95"/>
+  <rect x="72" y="90" width="112" height="18" rx="4" fill="#1d4ed8"/>
+  <!-- Roof triangle -->
+  <polygon points="60,92 128,52 196,92" fill="#1d4ed8" opacity="0.9"/>
+
+  <!-- Windows grid -->
+  <rect x="88"  y="120" width="18" height="14" rx="2" fill="#bfdbfe"/>
+  <rect x="115" y="120" width="18" height="14" rx="2" fill="#bfdbfe"/>
+  <rect x="142" y="120" width="18" height="14" rx="2" fill="#bfdbfe"/>
+  <rect x="88"  y="142" width="18" height="14" rx="2" fill="#bfdbfe"/>
+  <rect x="142" y="142" width="18" height="14" rx="2" fill="#bfdbfe"/>
+
+  <!-- Door -->
+  <rect x="113" y="148" width="22" height="37" rx="3" fill="#1d4ed8"/>
+  <circle cx="131" cy="168" r="2" fill="#93c5fd"/>
+
+  <!-- AI spark / star top right -->
+  <circle cx="190" cy="68" r="22" fill="#f59e0b"/>
+  <text x="190" y="75" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="18" fill="white">AI</text>
+
+  <!-- Bottom label -->
+  <rect x="44" y="196" width="168" height="26" rx="6" fill="white" opacity="0.15"/>
+  <text x="128" y="214" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="13" fill="white" letter-spacing="1">EAST SLIEMA</text>
+</svg>

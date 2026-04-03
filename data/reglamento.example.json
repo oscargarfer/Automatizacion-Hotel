@@ -1,0 +1,119 @@
+{
+  "hotel": {
+    "name": "Your Hotel Name",
+    "address": "Street Address, City, Country",
+    "phone": "+1 000 000 0000",
+    "wifi_password": "your-wifi-password"
+  },
+  "checkin": {
+    "checkin_time": "2:00 PM",
+    "maps_url": "https://maps.google.com",
+    "elevator_info": "use the elevator to your floor",
+    "key_card_info": "The key card is prepared inside your room.",
+    "eco_tax": "0.00"
+  },
+  "policies": [
+    {
+      "id": "checkout_time",
+      "topic": "check-out time",
+      "keywords": ["check-out", "checkout", "check out", "leave", "departure", "leaving time", "late checkout"],
+      "answer": "Check-out is at 11:00 AM. Late check-out may be available upon request — please contact us at [PHONE]."
+    },
+    {
+      "id": "checkin_time",
+      "topic": "check-in time",
+      "keywords": ["check-in", "checkin", "check in", "arrival", "arrive", "ready", "room ready", "early checkin"],
+      "answer": "The room will be ready from 2:00 PM. If you arrive earlier, we can store your luggage. Early check-in is subject to availability."
+    },
+    {
+      "id": "wifi",
+      "topic": "wifi / internet",
+      "keywords": ["wifi", "wi-fi", "internet", "password", "network", "wireless", "connect"],
+      "answer": "The WiFi password is: [WIFI_PASSWORD]. It works throughout the building."
+    },
+    {
+      "id": "noise",
+      "topic": "noise policy",
+      "keywords": ["noise", "quiet", "loud", "music", "party", "silence", "night time", "neighbours", "noisy"],
+      "answer": "Quiet hours are from 10:00 PM to 8:00 AM. Please be mindful of other guests. Loud music or parties are not permitted at any time."
+    },
+    {
+      "id": "smoking",
+      "topic": "smoking policy",
+      "keywords": ["smoke", "smoking", "cigarette", "vape", "vaping", "balcony smoke"],
+      "answer": "[HOTEL_NAME] is a strictly non-smoking property. Smoking is not permitted inside the building or in rooms. Please ask reception about designated outdoor areas."
+    },
+    {
+      "id": "eco_tax",
+      "topic": "eco-tax / tourist tax",
+      "keywords": ["eco", "tax", "eco-tax", "tourism tax", "tourist tax", "fee", "extra charge"],
+      "answer": "The local eco-tax is €[ECO_TAX] per person per night. An information sheet in your room explains how to complete the payment."
+    },
+    {
+      "id": "parking",
+      "topic": "parking",
+      "keywords": ["park", "parking", "car", "vehicle", "garage", "where to park"],
+      "answer": "Please ask reception about the nearest parking options. There is no private parking on the premises."
+    },
+    {
+      "id": "luggage",
+      "topic": "luggage storage",
+      "keywords": ["luggage", "bags", "suitcase", "storage", "store", "baggage", "leave bags", "drop bags"],
+      "answer": "We offer luggage storage on check-out day. Please call [PHONE] to arrange this."
+    },
+    {
+      "id": "key_card",
+      "topic": "key card / room access",
+      "keywords": ["key", "card", "key card", "access", "door", "lock", "room code", "entrance code", "unlock", "keypad"],
+      "answer": "Your key card is inside your room when you first arrive. Use the entrance code on your first night — from the second day onwards, use the key card to access your room."
+    },
+    {
+      "id": "housekeeping",
+      "topic": "housekeeping / cleaning",
+      "keywords": ["clean", "cleaning", "housekeeping", "maid", "service", "tidy", "towels", "linen", "sheets"],
+      "answer": "Towels and bed linen are changed every three days for stays of four nights or more, or on request. Please contact reception at [PHONE]."
+    },
+    {
+      "id": "garbage",
+      "topic": "waste / garbage disposal",
+      "keywords": ["garbage", "trash", "waste", "rubbish", "bin", "recycling", "recycle", "where bins"],
+      "answer": "Please use the bins located in the corridor on each floor. Do not leave waste outside your room door."
+    },
+    {
+      "id": "extra_items",
+      "topic": "extra items (pillow, blanket)",
+      "keywords": ["extra", "blanket", "pillow", "cot", "baby", "additional", "mattress", "towel extra"],
+      "answer": "Extra pillows, blankets and towels are available on request. Please call [PHONE] and we will bring them to your room."
+    },
+    {
+      "id": "pets",
+      "topic": "pets policy",
+      "keywords": ["pet", "pets", "dog", "cat", "animal", "bring dog", "bring cat"],
+      "answer": "We are sorry, but pets are not permitted at [HOTEL_NAME]."
+    },
+    {
+      "id": "breakfast",
+      "topic": "breakfast / meals",
+      "keywords": ["breakfast", "food", "meal", "eat", "restaurant", "dining", "coffee", "lunch", "dinner"],
+      "answer": "Breakfast is not included. There are several cafés and restaurants within walking distance."
+    },
+    {
+      "id": "contact",
+      "topic": "contact / reception",
+      "keywords": ["contact", "phone", "call", "reception", "help", "emergency", "staff", "number", "reach you"],
+      "answer": "You can reach us at any time on [PHONE]. Please do not hesitate to call if you encounter any problems."
+    },
+    {
+      "id": "cancellation",
+      "topic": "cancellation / booking changes",
+      "keywords": ["cancel", "cancellation", "refund", "booking", "reservation", "penalty", "change booking", "modify"],
+      "answer": "Cancellation and modification policies depend on your booking type. Please check your confirmation email or call us at [PHONE]."
+    },
+    {
+      "id": "transport",
+      "topic": "transport / taxi",
+      "keywords": ["taxi", "transfer", "airport", "transport", "bus", "uber", "bolt", "cab", "how to get"],
+      "answer": "Taxis are available via local taxi apps. Please ask reception for the nearest bus stops and routes."
+    }
+  ]
+}
